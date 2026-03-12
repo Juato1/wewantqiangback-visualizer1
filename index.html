@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WE WANT QIANG BACK</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            font-family: 'Inter', sans-serif;
+            background: #0a0a0a;
+        }
+
+        .bg-layer {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+        }
+
+        .bg-gradient {
+            background: radial-gradient(ellipse 80% 60% at 20% 50%, rgba(40, 40, 45, 0.7) 0%, transparent 70%), radial-gradient(ellipse 60% 80% at 80% 30%, rgba(30, 30, 35, 0.5) 0%, transparent 60%), radial-gradient(ellipse 50% 50% at 60% 80%, rgba(25, 25, 30, 0.6) 0%, transparent 50%), linear-gradient(160deg, #0d0d0f 0%, #111114 30%, #0a0a0c 60%, #08080a 100%);
+        }
+
+        .bg-noise {
+            opacity: 0.03;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+        }
+
+        .bg-blur-orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(120px);
+            opacity: 0.15;
+            animation: orbFloat 12s ease-in-out infinite alternate;
+        }
+
+        .orb-1 {
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, #2a2a30, transparent);
+            top: -10%;
+            left: -5%;
+            animation-delay: 0s;
+        }
+
+        .orb-2 {
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, #1e1e24, transparent);
+            bottom: -15%;
+            right: 10%;
+            animation-delay: -4s;
+        }
+
+        .orb-3 {
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, #222228, transparent);
+            top: 30%;
+            right: -5%;
+            animation-delay: -8s;
+        }
+
+        @keyframes orbFloat {
+            0% {
+                transform: translate(0, 0) scale(1);
+            }
+
+            50% {
+                transform: translate(20px, -15px) scale(1.05);
+            }
+
+            100% {
+                transform: translate(-10px, 10px) scale(0.95);
+            }
+        }
+
+        .visualizer-container {
+            position: relative;
+            z-index: 1;
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .visualizer-frame {
+            width: min(96vw, 177.78vh);
+            height: min(54vw, 96vh);
+            aspect-ratio: 16 / 9;
+            display: flex;
+            align-items: center;
+            gap: 5%;
+            padding: 4%;
+            position: relative;
+        }
+
+        .cover-section {
+            flex: 0 0 40%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            perspective: 800px;
+        }
+
+        .cover-wrapper {
+            position: relative;
+            width: 100%;
+            max-width: 420px;
+            transition: transform 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+
+        .cover-wrapper:hover {
+            transform: scale(1.02);
+        }
+
+        .cover-img {
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            object-fit: cover;
+            border-radius: 8px;
+            display: block;
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.6), 0 15px 60px rgba(0, 0, 0, 0.4), 0 0 100px rgba(20, 20, 25, 0.3);
+        }
+
+        .cover-glow {
+            position: absolute;
+            inset: -20%;
+            background: radial-gradient(circle, rgba(50, 50, 55, 0.2) 0%, transparent 70%);
+            z-index: -1;
+            filter: blur(40px);
+            animation: coverGlow 6s ease-in-out infinite alternate;
+        }
+
+        @keyframes coverGlow {
+            0% {
+                opacity: 0.5;
+                transform: scale(1);
+            }
+
+            100% {
+                opacity: 0.8;
+                transform: scale(1.1);
+            }
+        }
+
+        .tracklist-section {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            max-height: 100%;
+            overflow-y: auto;
+            overflow-x: hidden;
+            scrollbar-width: none;
+        }
+
+        .tracklist-section::-webkit-scrollbar {
+            display: none;
+        }
+
+        .track-item {
+            border-radius: 10px;
+            transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+            position: relative;
+        }
+
+        .track-header {
+            display: flex;
+            align-items: center;
+            padding: 14px 20px;
+            gap: 16px;
+            position: relative;
+            z-index: 2;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.03) 0%, rgba(255, 255, 255, 0.01) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            border-radius: 10px;
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            transition: all 0.35s ease;
+            cursor: pointer;
+        }
+
+        .track-item:hover .track-header {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0.02) 100%);
+            border-color: rgba(255, 255, 255, 0.08);
+        }
+
+        .track-item.active .track-header {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0.03) 100%);
+            border-color: rgba(255, 255, 255, 0.1);
+            border-radius: 10px 10px 0 0;
+        }
+
+        .track-number {
+            font-size: 13px;
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.2);
+            min-width: 22px;
+            font-variant-numeric: tabular-nums;
+            letter-spacing: 0.5px;
+        }
+
+        .track-title {
+            flex: 1;
+            font-size: 15px;
+            font-weight: 700;
+            color: rgba(255, 255, 255, 0.75);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            transition: color 0.3s ease;
+        }
+
+        .track-item:hover .track-title {
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .track-item.active .track-title {
+            color: rgba(255, 255, 255, 0.95);
+        }
+
+        .track-chevron {
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+            opacity: 0.3;
+        }
+
+        .track-item:hover .track-chevron {
+            opacity: 0.6;
+        }
+
+        .track-item.active .track-chevron {
+            transform: rotate(180deg);
+            opacity: 0.8;
+        }
+
+        .track-chevron svg {
+            width: 16px;
+            height: 16px;
+            stroke: white;
+            stroke-width: 2;
+            fill: none;
+        }
+
+        .play-indicator {
+            width: 28px;
+            height: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.06);
+            transition: all 0.3s ease;
+        }
+
+        .track-item:hover .play-indicator {
+            background: rgba(255, 255, 255, 0.1);
+            transform: scale(1.1);
+        }
+
+        .track-item.active .play-indicator {
+            background: rgba(255, 255, 255, 0.12);
+        }
+
+        .play-indicator svg {
+            width: 12px;
+            height: 12px;
+            fill: rgba(255, 255, 255, 0.5);
+            transition: fill 0.3s ease;
+        }
+
+        .track-item:hover .play-indicator svg {
+            fill: rgba(255, 255, 255, 0.8);
+        }
+
+        .track-item.active .play-indicator svg {
+            fill: rgba(255, 255, 255, 0.9);
+        }
+
+        /* ── Expandable video panel ── */
+        .track-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.03) 0%, rgba(0, 0, 0, 0.2) 100%);
+            border-left: 1px solid rgba(255, 255, 255, 0.04);
+            border-right: 1px solid rgba(255, 255, 255, 0.04);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+            border-radius: 0 0 10px 10px;
+        }
+
+        .track-item.active .track-content {
+            max-height: 1200px;
+        }
+
+        .video-container {
+            padding: 12px;
+        }
+
+        .video-wrapper {
+            width: 100%;
+            border-radius: 6px;
+            overflow: hidden;
+            background: #0a0a0c;
+            border: 1px solid rgba(255, 255, 255, 0.03);
+        }
+
+        .video-wrapper video {
+            width: 100%;
+            display: block;
+            border-radius: 6px;
+            background: #000;
+            aspect-ratio: 16 / 9;
+        }
+
+        /* ── Ambient line ── */
+        .ambient-line {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transition: width 0.6s ease;
+        }
+
+        .track-item.active .ambient-line {
+            width: 100%;
+        }
+
+        @media (max-width: 900px) {
+            .visualizer-frame {
+                flex-direction: column;
+                gap: 3%;
+                padding: 3%;
+            }
+
+            .cover-section {
+                flex: 0 0 auto;
+            }
+
+            .cover-wrapper {
+                max-width: 200px;
+            }
+
+            .track-header {
+                padding: 10px 14px;
+            }
+
+            .track-title {
+                font-size: 12px;
+                letter-spacing: 1.5px;
+            }
+        }
+
+        .scanline-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 3;
+            pointer-events: none;
+            background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0, 0, 0, 0.03) 2px, rgba(0, 0, 0, 0.03) 4px);
+        }
+
+        .vignette {
+            position: fixed;
+            inset: 0;
+            z-index: 2;
+            pointer-events: none;
+            background: radial-gradient(ellipse at center, transparent 50%, rgba(0, 0, 0, 0.5) 100%);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="bg-layer bg-gradient"></div>
+    <div class="bg-layer bg-noise"></div>
+    <div class="bg-blur-orb orb-1"></div>
+    <div class="bg-blur-orb orb-2"></div>
+    <div class="bg-blur-orb orb-3"></div>
+    <div class="vignette"></div>
+    <div class="scanline-overlay"></div>
+    <div class="visualizer-container">
+        <div class="visualizer-frame">
+            <div class="cover-section">
+                <div class="cover-wrapper">
+                    <div class="cover-glow"></div> <img class="cover-img" src="cover.png" alt="Album Cover">
+                </div>
+            </div>
+            <div class="tracklist-section">
+                <div class="track-item" data-track="1">
+                    <div class="track-header" onclick="toggleTrack(this.closest('.track-item'))">
+                        <div class="play-indicator"> <svg viewBox="0 0 24 24">
+                                <polygon points="8,5 19,12 8,19" />
+                            </svg> </div> <span class="track-number">01</span> <span class="track-title">HISTORIA</span>
+                        <div class="track-chevron"> <svg viewBox="0 0 24 24">
+                                <polyline points="6 9 12 15 18 9" />
+                            </svg> </div>
+                    </div>
+                    <div class="track-content">
+                        <div class="video-container">
+                            <div class="video-wrapper"> <video id="video-1" controls preload="metadata">
+                                    <source
+                                        src="https://storage1.filehosts.net/uploads/2026/03/12/cdaac012-5321-429c-bd11-cc67f098a065.mp4?token=VVYYJl3gCaqtIws6JTx69Q&expires=1773360603&download=1"
+                                        type="video/mp4">
+                                </video> </div>
+                        </div>
+                    </div>
+                    <div class="ambient-line"></div>
+                </div>
+                <div class="track-item" data-track="2">
+                    <div class="track-header" onclick="toggleTrack(this.closest('.track-item'))">
+                        <div class="play-indicator"> <svg viewBox="0 0 24 24">
+                                <polygon points="8,5 19,12 8,19" />
+                            </svg> </div> <span class="track-number">02</span> <span class="track-title">2022</span>
+                        <div class="track-chevron"> <svg viewBox="0 0 24 24">
+                                <polyline points="6 9 12 15 18 9" />
+                            </svg> </div>
+                    </div>
+                    <div class="track-content">
+                        <div class="video-container">
+                            <div class="video-wrapper"> <video id="video-2" controls preload="metadata">
+                                    <source
+                                        src="https://storage1.filehosts.net/uploads/2026/03/12/2c7bd9fb-e0f6-4a3a-b7ed-006512869d87.mp4?token=k45udvUgv85RnfsdrJIAzQ&expires=1773360016&download=1"
+                                        type="video/mp4">
+                                </video> </div>
+                        </div>
+                    </div>
+                    <div class="ambient-line"></div>
+                </div>
+                <div class="track-item" data-track="3">
+                    <div class="track-header" onclick="toggleTrack(this.closest('.track-item'))">
+                        <div class="play-indicator"> <svg viewBox="0 0 24 24">
+                                <polygon points="8,5 19,12 8,19" />
+                            </svg> </div> <span class="track-number">03</span> <span class="track-title">CHOPANES</span>
+                        <div class="track-chevron"> <svg viewBox="0 0 24 24">
+                                <polyline points="6 9 12 15 18 9" />
+                            </svg> </div>
+                    </div>
+                    <div class="track-content">
+                        <div class="video-container">
+                            <div class="video-wrapper"> <video id="video-3" controls preload="metadata">
+                                    <source
+                                        src="https://storage1.filehosts.net/uploads/2026/03/12/fae84c5a-5fa3-4a35-abde-47538638942c.mp4?token=qPIid3kyFe4z2o7w-2wAHg&expires=1773360602&download=1"
+                                        type="video/mp4">
+                                </video> </div>
+                        </div>
+                    </div>
+                    <div class="ambient-line"></div>
+                </div>
+                <div class="track-item" data-track="4">
+                    <div class="track-header" onclick="toggleTrack(this.closest('.track-item'))">
+                        <div class="play-indicator"> <svg viewBox="0 0 24 24">
+                                <polygon points="8,5 19,12 8,19" />
+                            </svg> </div> <span class="track-number">04</span> <span class="track-title">TAN SOLO</span>
+                        <div class="track-chevron"> <svg viewBox="0 0 24 24">
+                                <polyline points="6 9 12 15 18 9" />
+                            </svg> </div>
+                    </div>
+                    <div class="track-content">
+                        <div class="video-container">
+                            <div class="video-wrapper"> <video id="video-4" controls preload="metadata">
+                                    <source
+                                        src="https://storage1.filehosts.net/uploads/2026/03/12/13d8c024-e005-4ed0-b93a-d3727becbe70.mp4?token=6jNW2LoLRPdKVyPjJJ2XeQ&expires=1773360604&download=1"
+                                        type="video/mp4">
+                                </video> </div>
+                        </div>
+                    </div>
+                    <div class="ambient-line"></div>
+                </div>
+                <div class="track-item" data-track="5">
+                    <div class="track-header" onclick="toggleTrack(this.closest('.track-item'))">
+                        <div class="play-indicator"> <svg viewBox="0 0 24 24">
+                                <polygon points="8,5 19,12 8,19" />
+                            </svg> </div> <span class="track-number">05</span> <span class="track-title">EN EL
+                            END</span>
+                        <div class="track-chevron"> <svg viewBox="0 0 24 24">
+                                <polyline points="6 9 12 15 18 9" />
+                            </svg> </div>
+                    </div>
+                    <div class="track-content">
+                        <div class="video-container">
+                            <div class="video-wrapper"> <video id="video-5" controls preload="metadata">
+                                    <source
+                                        src="https://storage1.filehosts.net/uploads/2026/03/12/974fe618-e34e-4905-9680-8af9178388f6.mp4?token=OPKrUDWFiUKO6ApC6bqr5g&expires=1773360603&download=1"
+                                        type="video/mp4">
+                                </video> </div>
+                        </div>
+                    </div>
+                    <div class="ambient-line"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script> function pauseAllVideos() { for (let i = 1; i <= 5; i++) { const v = document.getElementById('video-' + i); if (v && !v.paused) v.pause(); } } function toggleTrack(el) { const wasActive = el.classList.contains('active'); pauseAllVideos(); document.querySelectorAll('.track-item').forEach(item => item.classList.remove('active')); if (!wasActive) el.classList.add('active'); } </script>
+</body>
+
+</html>
